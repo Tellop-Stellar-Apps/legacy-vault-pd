@@ -1,0 +1,1262 @@
+/*
+ * How this app looks.
+ *
+ * The values live next door in `tokens.css` and `fonts.css`, which **Tellop owns and
+ * replaces whole** when the look-and-feel step is approved. Everything here reads them
+ * by name, so a new look is two files changing rather than a search through rules - and
+ * nothing here ever writes a colour, a radius, a shadow or a font family of its own.
+ *
+ * Every name ending in `-foreground` is what is legible *on* the name beside it. Use the
+ * pair; one half of it over some other colour is a pair of colours nobody checked.
+ *
+ * The imports have to be the first statements in the file: CSS puts `@import` before
+ * every rule, and a browser ignores one that comes later. `tokens.css` and `fonts.css`
+ * come first on purpose: they define the names everything below reads.
+ *
+ * ## The component kit reads the same names
+ *
+ * The pieces under `components/` are written in Tailwind's utility names - `bg-primary`,
+ * `text-muted-foreground`, `rounded-lg`. The `@theme` block below is the one place those
+ * names are joined to this app's own: `--color-primary: var(--primary)` and nothing else,
+ * so a piece of the kit is coloured by `tokens.css` exactly like a rule written by hand.
+ * There is no colour, no radius, no shadow and no font family anywhere in this file.
+ *
+ * `kit.css` beside this one is the kit's own sheet, copied in whole from the people who
+ * wrote the pieces - the open/closed states, the fade edges, the shimmer. It travels with
+ * the app so nothing has to be fetched for it, and it names none of this app's colours;
+ * every file it came from is written down in `components/PROVENANCE.json`.
+ *
+ * Two of the thirty-four names are deliberately NOT in that block under their own spelling -
+ * `--shadow` and `--radius` - and the reason is mechanical rather than stylistic. Measured:
+ * adding `--shadow: var(--shadow)` there puts `:root,:host{--shadow:var(--shadow)}` into the
+ * built stylesheet, after `tokens.css`'s real value and therefore winning over it, and a
+ * declaration that refers to itself is one CSS throws away. The shadow would silently stop
+ * existing everywhere. So both are read straight where a rule wants them -
+ * `box-shadow: var(--shadow)`, `border-radius: var(--radius)` - the way `--reading` and
+ * `--font-body` already are.
+ *
+ * That is about the two names themselves, and it is NOT the same as saying the kit's own
+ * `shadow-*` and `rounded-*` classes cannot reach this look. They can, and they do, because
+ * the names in the block are DIFFERENT names: `--shadow-sm` is not `--shadow`, so there is
+ * no self-reference and nothing is thrown away. The four small steps are pointed at this
+ * look's shadow, which is what makes a kit card carry the shadow the look chose without one
+ * line of the piece being edited. Measured in the built stylesheet: `.shadow-md` and every
+ * `shadow-sm` rule come out as `--tw-shadow: var(--shadow)`, where before the same build
+ * gave them a fixed grey of their own. `2xs` and `xs` are pointed the same way although no
+ * piece here uses one yet, so the day one does it inherits the look rather than a stranger's
+ * grey. `shadow-lg`, `shadow-xl` and up are deliberately left as they came:
+ * those are what a dialog or a menu floats on, and how far a thing floats above the page is
+ * about depth rather than about a look's own resting shadow. `shadow-(--shadow)` still works
+ * and still means the same thing; it is now the long way round for the small steps.
+ *
+ * The kit's corner sizes are derived from `--radius` under the `--radius-*` names, which
+ * collide with nothing - `xs` through `4xl`, multiples of the one chosen radius, so every
+ * `rounded-*` class in the kit is this look's corner too. A rule here that wants a smaller
+ * or a rounder corner than `var(--radius)` reads one of those steps by name -
+ * `var(--radius-xs)`, `var(--radius-4xl)` - rather than writing a size of its own, which is
+ * what keeps the sentence above true.
+ */
+
+@import "./tokens.css";
+@import "./fonts.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./kit.css";
+@import "./print.css";
+
+/*
+ * The dark half is used only when DESIGN.md records an explicit request.
+ * Its switch is pressed by the visitor, never selected by the operating system.
+ */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * The join. Every right-hand side is a name `tokens.css` or `fonts.css` defines, so this
+ * block invents nothing - it only says which utility name reaches which of this app's own.
+ *
+ * The corner sizes are multiples of the one chosen radius rather than a subtraction, so a
+ * look that asked for square corners stays square at every size instead of going negative.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-xs: calc(var(--radius) * 0.4);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --shadow-2xs: var(--shadow);
+  --shadow-xs: var(--shadow);
+  --shadow-sm: var(--shadow);
+  --shadow-md: var(--shadow);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+}
+
+/*
+ * The starting styles, and why they are inside a layer.
+ *
+ * Everything below is what this app looks like before anybody writes a line of their own:
+ * the page, the headings, the form, the five bands. It sits in `@layer base` so that a
+ * utility class always wins over it - which is the whole reason the component kit works.
+ *
+ * A rule written OUTSIDE a layer beats every layer, so an unlayered `button { ... }` here
+ * would quietly override the kit's own Button on every screen and nothing would report it:
+ * the colours would still be this app's, and the shape, the size and the hover would not be
+ * the kit's. That is the trap this block exists to close.
+ *
+ * So: starting styles go in here. Anything a screen wants differently is a utility class or
+ * a rule of its own, and it wins.
+ *
+ * The first rule is the one default the kit is written against. A border utility with no
+ * colour of its own draws in the current text colour, which is never what a card's divider
+ * means; this is what makes it draw in `--border` instead.
+ */
+@layer base {
+  * {
+    box-sizing: border-box;
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    font-size: var(--reading);
+    line-height: 1.55;
+  }
+
+  /*
+   * A heading's FACE is a starting style; its SPACING is the page's business.
+   *
+   * The face, the weight and the size stay here, so a bare `<h1>` on any screen
+   * is set in the look's display family rather than in the browser's own bold.
+   * A heading has no margin of its own: a flex column that already said what
+   * the gap is would grow by it. Each page gives its headings their spacing in
+   * its own rules (this app's are at the end of this file).
+   */
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    /* The weight that face was actually shipped at - never the browser's own bold,
+       which it would have to fake for a display face that ships one weight. */
+    font-weight: var(--display-weight);
+    font-size: 1.75rem;
+    letter-spacing: -0.01em;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    font-size: 1.1rem;
+  }
+
+  /*
+   * `:not([data-slot])` on these two for the reason the `button` rule below
+   * spells out: a kit piece writes utilities only for what it means to set, so a
+   * base rule reaches straight through for everything else. Measured 2026-09-02
+   * on a page holding one of every kit piece, before the scoping: the kit's own
+   * Input carried this rule's `margin-top` (4px) and its focus rule's outline
+   * width and offset (2px each, drawn by nobody only because the piece says
+   * `outline-none`).
+   */
+  input:not([data-slot]) {
+    margin-top: 0.25rem;
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--foreground);
+    font: inherit;
+  }
+
+  input:not([data-slot]):focus-visible,
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .secondary {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+
+  .panel {
+    background: var(--popover);
+    color: var(--popover-foreground);
+  }
+
+  .side {
+    background: var(--sidebar);
+    color: var(--sidebar-foreground);
+    border-right: 1px solid var(--sidebar-border);
+  }
+
+  .side .current {
+    background: var(--sidebar-primary);
+    color: var(--sidebar-primary-foreground);
+  }
+
+  .side a:hover {
+    background: var(--sidebar-accent);
+    color: var(--sidebar-accent-foreground);
+  }
+
+  .side a:focus-visible {
+    outline: 2px solid var(--sidebar-ring);
+  }
+
+  .quiet {
+    background: var(--muted);
+  }
+
+  /*
+   * The five bands are MARKS, never words.
+   *
+   * They are held to the floor a shape has to clear against a surface, which is
+   * lower than the floor words have to clear - so painting a caption in one is
+   * asking a colour to do a job it was never checked for. Measured: a band that
+   * cleared its surface as a mark came back at 2.57 against a panel, well under
+   * what words need. Fill with them; label beside them in `--foreground`.
+   */
+  .figure .one { background: var(--chart-1); }
+  .figure .two { background: var(--chart-2); }
+  .figure .three { background: var(--chart-3); }
+  .figure .four { background: var(--chart-4); }
+  .figure .five { background: var(--chart-5); }
+
+  .figure li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--foreground);
+  }
+
+  .figure span {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: var(--radius-xs);
+  }
+
+  /*
+   * A plain `<button>` that nobody styled. The kit's own Button is the one to reach for -
+   * this is what the browser's grey rectangle becomes until then.
+   *
+   * `:not([data-slot])` is what holds it to that, and it was measured rather than
+   * guessed. The sentence that used to stand here - "a utility class or the kit's
+   * Button beats it from outside this layer" - is true only of a utility somebody
+   * WROTE, and the kit's quieter buttons deliberately write none: `variant="ghost"`
+   * names no background and no colour at all, because it means "take the surface you
+   * are on". So this rule reached straight through and painted every ghost button as a
+   * filled primary one, and an `outline` button - which names a background but no
+   * colour - came out with white words on a white face. The same went for every
+   * `Toggle`. Measured 2026-09-02 on the first page to use them: computed background
+   * `var(--primary)`, computed colour `var(--primary-foreground)`, on buttons whose
+   * class list carried the ghost variant correctly.
+   *
+   * Every piece of the kit marks itself with `data-slot`, so naming that is most of
+   * the fix, and a hand-written button keeps exactly the look it had.
+   *
+   * `data-slot` is not all of it, though, because two buttons in the kit are drawn by
+   * somebody else's code and carry no mark of ours. Measured 2026-09-02 with the first
+   * scoping alone in place: the month arrows on every calendar and date field - drawn
+   * by react-day-picker, styled by our own `buttonVariants({ variant: "ghost" })` -
+   * came out 28x28 filled `var(--primary)` with white marks in them, and the date
+   * field's clear cross came out 32x17.6 filled the same, inside a 16px slot. So the
+   * rule also stands aside for a button that carries any styling of its own: a class
+   * naming a corner, a background or an ink. A button nobody styled has none of those
+   * and keeps every line below; the three narrowings cost it nothing.
+   */
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"]) {
+    padding: 0.55rem 1rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"])[disabled] {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .problem {
+    flex: 1 0 100%;
+    margin: 0;
+    color: var(--destructive);
+    font-size: 0.9rem;
+  }
+
+  .problem strong {
+    padding: 0.1rem 0.4rem;
+    border-radius: var(--radius);
+    background: var(--destructive);
+    color: var(--destructive-foreground);
+  }
+
+  /*
+   * Calmer motion for people who turn it off.
+   *
+   * Every computer and phone lets a person ask for less movement on screen, and
+   * some people need it: a window that zooms in or a panel that slides across can
+   * make them feel unwell. The kit's windows, menus and pop-ups get their entrance
+   * from `tw-animate-css` (`animate-in`, `zoom-in-95`, `slide-in-from-top-2` and the
+   * rest), which moves them without asking; the side panel and the navigation
+   * menu's panels slide on a transition of their own. Only the shimmer in `kit.css`
+   * answers this question by itself.
+   *
+   * So for those people every entrance and exit keeps its fade and loses its
+   * movement: nothing slides, zooms or turns, and a window still visibly comes and
+   * goes at the moment it always did. The animation keeps running rather than being
+   * switched off, on purpose: a kit window waits for its closing animation to end
+   * before it leaves, and a fade that still ends is what keeps opening and closing
+   * exactly as reliable as before. A fade is not movement; it stays.
+   *
+   * `!important` is how a starting style reaches past a utility, and this is the
+   * only place this file uses it. Inside a layer it counts the other way round: an
+   * important rule in `base` beats even an important utility. That is the point - a
+   * person who asked for stillness asked for it on every screen.
+   *
+   * Two pieces still move: the drawer and the toast. Both are pulled by a finger
+   * and work out their own position as they go, so holding them still is a change
+   * to make in the screen that uses them, not a line here. Spinners and skeletons
+   * are each screen's own choice too: `motion-reduce:animate-none` stops one, as
+   * `loading.jsx` does, and words beside it keep saying what is happening. Never
+   * hide a thing here to stop it moving; stop the movement.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      --tw-enter-translate-x: 0 !important;
+      --tw-enter-translate-y: 0 !important;
+      --tw-enter-scale: 1 !important;
+      --tw-enter-rotate: 0 !important;
+      --tw-exit-translate-x: 0 !important;
+      --tw-exit-translate-y: 0 !important;
+      --tw-exit-scale: 1 !important;
+      --tw-exit-rotate: 0 !important;
+    }
+
+    /*
+     * The side panel and the navigation menu's panels rest where they open and
+     * only start a little to one side. Holding them at rest while they come and go
+     * leaves the fade they already carry.
+     */
+    [data-slot="sheet-content"]:is([data-starting-style], [data-ending-style]),
+    [data-slot="navigation-menu-content"]:is([data-starting-style], [data-ending-style]) {
+      translate: none !important;
+    }
+
+    /*
+     * The navigation menu's pop-up and the autocomplete list zoom on a transition
+     * of their own while they come and go. No kit piece rests at a size other than
+     * its own, so holding every coming and going at its size moves nothing at rest.
+     */
+    :is([data-starting-style], [data-ending-style]) {
+      scale: none !important;
+    }
+  }
+}
+
+/*
+ * Legacy Vault's own look (`app/page.tsx`, the `vault-*.tsx` files beside it,
+ * `how-it-works.tsx`, `publish-guide.tsx` and `wallet-card.tsx`): the quiet room.
+ * A stone page, limestone cards with a hairline and no shadow, a light bookish
+ * serif, and one instrument: the dial of days. The plum is the dial's arc and
+ * the one filled button. The amber is one mark only, the last "I am here".
+ *
+ * Outside every layer on purpose, so these rules beat the kit's utilities for
+ * what they set. Each one sets only surfaces, shapes, sizes and spacing, never
+ * a focus, disabled or invalid look: the kit keeps those. Every colour, corner
+ * and font below reads a name from `tokens.css` or `fonts.css`.
+ *
+ * Words come in two sizes: sentences read at the page's own size, and notes,
+ * hints, labels and buttons at `--vault-small`. Headings and figures have
+ * their own sizes, in the heading face.
+ *
+ * Words sit only on a pair the look promises: the ink or the quiet ink on the
+ * page, a card or the address block, and each "-foreground" on its own name.
+ * No rule here writes words in the main colour or in a mark's colour, and no
+ * words sit on a mixed colour, so a new look keeps every word readable. The
+ * one mix, `--vault-track`, is a line. `tests/vault-look.test.mjs` holds this.
+ */
+.vault-page {
+  --vault-line: var(--border);
+  --vault-track: color-mix(in oklab, var(--muted-foreground) 32%, var(--card));
+  --vault-small: 0.9375rem;
+  --vault-dial: 14.5rem;
+  --vault-mark: 1.05rem;
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+/* The page's own column. */
+.vault-shell {
+  margin: 0 auto;
+  max-width: 78rem;
+  padding: 0 clamp(1rem, 4vw, 2.5rem) 5rem;
+}
+
+/*
+ * The masthead: the name on the left, what the app is on the right, on the
+ * same two columns as the working part under it. One under the other on a
+ * narrow screen.
+ */
+.vault-opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem 2rem;
+  padding-block: clamp(2rem, 5vw, 3.75rem) clamp(1.5rem, 3vw, 2.25rem);
+  border-bottom: 1px solid var(--vault-line);
+}
+
+/* Every badge on the page reads at the small size of words. */
+.vault-page [data-slot="badge"] {
+  height: 1.6rem;
+  padding-inline: 0.7rem;
+  font-size: var(--vault-small);
+}
+
+.vault-page .vault-opening-badge {
+  gap: 0.45rem;
+  border-color: var(--vault-track);
+}
+
+.vault-opening-badge::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: var(--radius-4xl);
+  background: var(--primary);
+}
+
+.vault-title {
+  margin-top: 1rem;
+  font-size: clamp(3rem, 1.7rem + 6vw, 6.25rem);
+  text-wrap: balance;
+}
+
+.vault-lead {
+  margin: 0;
+  max-width: 34rem;
+  font-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.4rem);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.vault-about {
+  margin: 0.75rem 0 0;
+  color: var(--muted-foreground);
+}
+
+/*
+ * The working part: three cells (`vault-area.tsx`). On a phone they follow each
+ * other: the vault, the side, what is under the vault. On a wide screen:
+ *
+ *     vault | side
+ *     below | side
+ *
+ * The second row takes what is left, so a long side never pushes the vault
+ * and what is under it apart.
+ */
+.vault-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem;
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.vault-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+@media (min-width: 64rem) {
+  /* The last line on the right, about test XLM, stands on the name's own baseline. */
+  .vault-opening {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: last baseline;
+  }
+
+  .vault-work {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "vault side"
+      "below side";
+  }
+
+  .vault-cell-vault {
+    grid-area: vault;
+  }
+
+  .vault-cell-side {
+    grid-area: side;
+  }
+
+  .vault-cell-below {
+    grid-area: below;
+  }
+}
+
+/* A card is limestone on stone: a hairline, the look's own corner, room inside, no shadow. */
+.vault-page .vault-card {
+  --card-spacing: clamp(1.25rem, 4vw, 1.75rem);
+  gap: 1.25rem;
+  border: 1px solid var(--vault-line);
+  border-radius: var(--radius);
+  box-shadow: none;
+  font-size: inherit;
+}
+
+/* The vault's card is measured, so its face can stand in two columns when the card itself is wide enough. */
+.vault-page .vault-card-main {
+  container-type: inline-size;
+}
+
+.vault-card-title {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.vault-page .vault-card [data-slot="card-description"] {
+  max-width: 60ch;
+  font-size: inherit;
+}
+
+.vault-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/*
+ * The vault's face: the dial, then what the vault holds and its facts. Side
+ * by side in a wide card, one under the other in a narrow one.
+ */
+.vault-face {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem 2.25rem;
+}
+
+.vault-face-dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.vault-face-words {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+@container (min-width: 38rem) {
+  .vault-face {
+    grid-template-columns: var(--vault-dial) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  /*
+   * Beside the dial, what the vault holds starts at the ring's top, and the
+   * last fact ends at the ring's lowest point or under it. The ring's lowest
+   * point is at 112 of the 120 units of its drawing.
+   */
+  .vault-face-words {
+    justify-content: space-between;
+    min-height: calc(var(--vault-dial) * 112 / 120);
+  }
+}
+
+/* The dial of days (`vault-dial.tsx`). */
+.vault-dial-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+}
+
+.vault-dial {
+  position: relative;
+  width: min(100%, var(--vault-dial));
+  max-width: 100%;
+  aspect-ratio: 1;
+}
+
+.vault-dial-ring {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.vault-dial-track {
+  fill: none;
+  stroke: var(--vault-track);
+  stroke-width: 1.5;
+}
+
+/* The arc: as much of the way as has passed of the period. It draws in once, and glides when the reading changes. */
+.vault-dial-passed {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke-dasharray 600ms ease;
+  animation: vault-dial-draw 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes vault-dial-draw {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+
+/* The amber dot where the ring starts, at twelve o'clock: the last "I am here". */
+.vault-dial-here {
+  fill: var(--chart-1);
+  stroke: var(--card);
+  stroke-width: 2.5;
+}
+
+/* The plum circle where the ring ends: the heir's moment. Hollow while the time has not come, filled once it has. */
+.vault-dial-heir {
+  fill: var(--card);
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+
+.vault-dial-heir-come {
+  fill: var(--primary);
+}
+
+.vault-dial-centre {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 17%;
+  text-align: center;
+}
+
+.vault-dial-figure {
+  font-size: 4.5rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.vault-dial-unit {
+  color: var(--muted-foreground);
+  font-size: var(--vault-small);
+}
+
+.vault-dial-words {
+  font-size: 1.6rem;
+  text-wrap: balance;
+}
+
+.vault-dial-caption {
+  margin: 0;
+  max-width: 17rem;
+  font-size: var(--vault-small);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/*
+ * A state with nothing to measure (reading, cleared, a failed reading, closed)
+ * opens with a small still ring and, beside it, the line that names the state.
+ * The ring is over the line in a narrow card.
+ */
+.vault-still {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+@container (min-width: 30rem) {
+  .vault-still {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.75rem;
+  }
+}
+
+.vault-dial-still {
+  flex: none;
+  width: 6rem;
+}
+
+.vault-dial-still[data-ring="dashed"] .vault-dial-track {
+  stroke-dasharray: 2 5;
+}
+
+.vault-dial-still[data-ring="full"] .vault-dial-track {
+  stroke: var(--muted-foreground);
+  stroke-width: 5;
+}
+
+.vault-page .vault-dial-icon {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--muted-foreground);
+  stroke-width: 1.25;
+}
+
+.vault-page .vault-dial-icon-alert {
+  color: var(--destructive);
+}
+
+/*
+ * The press row, under the face and a hairline (`vault-actions.tsx`, and the
+ * example in `vault-card.tsx`). It has up to three parts: the words about the
+ * press, the button, and the lines about what is underway and how the last
+ * press ended. In a narrow card they follow each other as they are written,
+ * under the last fact's own hairline. In a wide card the row has a hairline
+ * of its own across the card, the button takes the dial's column, so it
+ * stands under the dial, and the words and the lines stand beside it, the
+ * words first.
+ */
+.vault-turn {
+  --vault-turn-step: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.vault-turn-press,
+.vault-turn-press .vault-wait {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.vault-turn-words {
+  margin: 0;
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+
+/* The room between the words and the button, whichever is written first. */
+.vault-turn-words + .vault-turn-press,
+.vault-turn-press + .vault-turn-words {
+  margin-top: var(--vault-turn-step);
+}
+
+.vault-turn-lines {
+  min-width: 0;
+  max-width: 60ch;
+}
+
+.vault-turn-lines .vault-outcome {
+  margin-top: 0.6rem;
+}
+
+@container (min-width: 38rem) {
+  /* The second row takes what is left, so the lines start right under the words, or at the top when there are none. */
+  .vault-turn {
+    --vault-turn-step: 0rem;
+    grid-template-columns: var(--vault-dial) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "press words"
+      "press lines";
+    column-gap: 2.25rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--vault-line);
+  }
+
+  .vault-turn-press {
+    grid-area: press;
+  }
+
+  /* The first line of the words stands level with the words on the button. */
+  .vault-turn-words {
+    grid-area: words;
+    padding-top: 0.55rem;
+  }
+
+  .vault-turn-lines {
+    grid-area: lines;
+  }
+}
+
+/* Every button on the page: a little taller than the kit's, at the small size of words. */
+.vault-page [data-slot="button"],
+.vault-page .vault-link-button {
+  height: 2.5rem;
+  padding-inline: 1rem;
+  font-size: var(--vault-small);
+}
+
+.vault-page .vault-copy [data-slot="button"] {
+  height: 2rem;
+  padding-inline: 0.7rem;
+}
+
+/* A main press, and the link beside one: taller still. Its words stay in the dial's column in every language. */
+.vault-page .vault-press,
+.vault-page .vault-link-button {
+  height: 2.75rem;
+}
+
+/* "I am here" carries the dial's amber dot, ringed in the button's own word colour so it shows on any main colour. */
+.vault-press-here::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline-end: 0.25rem;
+  border-radius: var(--radius-4xl);
+  background: var(--chart-1);
+  outline: 2px solid var(--primary-foreground);
+}
+
+/* What the vault holds: the one large figure beside the dial, with its unit after it, smaller and quieter, on the same line. */
+.vault-balance {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+}
+
+.vault-balance-label {
+  color: var(--muted-foreground);
+  font-size: var(--vault-small);
+}
+
+.vault-balance-amount {
+  font-size: clamp(2.5rem, 1.9rem + 2.4vw, 3.5rem);
+  line-height: 1.05;
+}
+
+.vault-balance-figure {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.vault-balance-unit {
+  color: var(--muted-foreground);
+  font-size: 0.42em;
+}
+
+/*
+ * Facts, one to a ruled line: the name on the left, the value on the right,
+ * with room between them. A long name wraps as a name; its value stays whole
+ * on the first line.
+ */
+.vault-facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.vault-facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.1rem 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--vault-line);
+}
+
+.vault-facts > div:last-child {
+  border-bottom: 1px solid var(--vault-line);
+}
+
+.vault-facts dt {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  color: var(--muted-foreground);
+  font-size: var(--vault-small);
+}
+
+.vault-facts dd {
+  flex: none;
+  max-width: 100%;
+  margin: 0;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: end;
+}
+
+/* A fact whose value is a day and a time: the name on one line, the moment under the name's own words. */
+.vault-facts > .vault-fact-moment {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.vault-fact-moment dd {
+  padding-inline-start: var(--vault-mark);
+  text-align: start;
+}
+
+/* The dial's two marks, repeated before the facts they stand for. Each takes `--vault-mark` of the line. */
+.vault-mark {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-inline-end: calc(var(--vault-mark) - 0.55rem);
+  border-radius: var(--radius-4xl);
+}
+
+.vault-mark-here {
+  background: var(--chart-1);
+}
+
+.vault-mark-heir {
+  border: 2px solid var(--primary);
+}
+
+.vault-mark-heir-come {
+  background: var(--primary);
+}
+
+/* Words: a paragraph, a quiet note, notes that belong together, a part set apart by a hairline across the card, and the one line that names a state. */
+.vault-words,
+.vault-note {
+  margin: 0;
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+
+.vault-note {
+  color: var(--muted-foreground);
+  font-size: var(--vault-small);
+}
+
+.vault-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.vault-hint,
+.vault-stack-apart {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--vault-line);
+}
+
+.vault-quiet {
+  color: var(--muted-foreground);
+}
+
+.vault-state-line {
+  margin: 0;
+  max-width: 30rem;
+  font-size: clamp(1.2rem, 1rem + 1vw, 1.45rem);
+  text-wrap: balance;
+}
+
+.vault-hint {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* A line with a mark before it: something underway, something done, something refused. */
+.vault-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  max-width: 60ch;
+}
+
+.vault-line p {
+  margin: 0;
+}
+
+.vault-line svg {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-top: 0.25rem;
+}
+
+.vault-line-done svg {
+  color: var(--primary);
+}
+
+.vault-line-alert {
+  color: var(--destructive);
+}
+
+.vault-outcome {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.vault-link {
+  border-radius: var(--radius-xs);
+  font-size: var(--vault-small);
+  text-decoration: underline;
+  text-decoration-color: var(--vault-track);
+  text-underline-offset: 0.22em;
+}
+
+.vault-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.vault-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* Things one under the other, and things in a row that wraps. */
+.vault-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.vault-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.vault-wait {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.vault-wait-line {
+  margin-top: 0.5rem;
+}
+
+/* An address in full, where a person can select it; it breaks anywhere to fit a phone, into lines of the same length. */
+.vault-address-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.vault-address {
+  margin: 0;
+  max-width: 100%;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-size: var(--vault-small);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.02em;
+  word-break: break-all;
+  text-wrap: balance;
+  user-select: all;
+}
+
+.vault-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+/* The four values to fill in before publishing: each value's name over what goes into it. */
+.vault-values {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.vault-values > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--vault-line);
+}
+
+.vault-values > div:last-child {
+  border-bottom: 1px solid var(--vault-line);
+}
+
+.vault-values dt {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.vault-values dd {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+/*
+ * The owner's three quieter changes, one under the other, each over a
+ * hairline: the label, then the field with its unit and its button on one
+ * line, then the hint. On a narrow card the button goes under the field.
+ */
+.vault-actions {
+  display: flex;
+  flex-direction: column;
+}
+
+.vault-change {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--vault-line);
+}
+
+.vault-change:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.vault-change:last-child {
+  padding-bottom: 0;
+}
+
+.vault-change-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+}
+
+.vault-page .vault-input {
+  flex: 1 1 7rem;
+  width: auto;
+  min-width: 0;
+  max-width: 16rem;
+  height: 2.5rem;
+  background: var(--card);
+  font-size: inherit;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.vault-change-unit {
+  color: var(--muted-foreground);
+  font-size: var(--vault-small);
+}
+
+.vault-page [data-slot="field-label"] {
+  font-size: inherit;
+}
+
+.vault-page [data-slot="field-description"],
+.vault-page [data-slot="field-error"] {
+  font-size: var(--vault-small);
+}
+
+/* How it works: what it shows about Stellar, then four numbered steps, two by two where there is room. */
+.vault-how {
+  padding-top: 0.75rem;
+}
+
+.vault-how-title {
+  font-size: 1.6rem;
+}
+
+.vault-how-lead {
+  margin: 0.6rem 0 0;
+  max-width: 60ch;
+  color: var(--muted-foreground);
+}
+
+.vault-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1.75rem 2rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: vault-step;
+}
+
+.vault-steps li {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--vault-line);
+  counter-increment: vault-step;
+}
+
+.vault-steps li::before {
+  content: counter(vault-step);
+  display: block;
+  color: var(--muted-foreground);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-variant-numeric: lining-nums;
+  font-weight: var(--display-weight);
+  line-height: 1.1;
+}
+
+.vault-steps h3 {
+  margin: 0.35rem 0 0.4rem;
+  font-size: 1.25rem;
+  font-weight: var(--display-weight);
+  text-wrap: balance;
+}
+
+.vault-steps p {
+  margin: 0;
+  max-width: 60ch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vault-dial-passed {
+    animation: none;
+    transition: none;
+  }
+}
