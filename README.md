@@ -68,11 +68,14 @@ network, with test XLM of no real value.
   Inside Tellop, the person publishes the app's contracts to the test network
   from Tellop's Stellar page. Until then, the app has none of its own to call.
 
-To test a contract, you need Rust. In that contract's folder, run:
+To test this app's vault contract, you need Rust 1.98.1 or newer (the `rust-version` in `contracts/vault/Cargo.toml`). Check yours with `rustc --version`; if it is older, update it with `rustup update`. Then, from the top folder of this repository, run:
 
-```sh
+```
+cd contracts/vault
 cargo test
 ```
+
+The first run downloads packages, so it takes longer. The tests reach no Stellar network.
 
 ## Test it
 
@@ -106,8 +109,7 @@ test ağında, gerçek değeri olmayan test XLM ile çalışır.
 
 - Uygulamanın kendi sözleşmeleri varsa her biri kendi klasöründedir:
   `contracts/<ad>/`. Her biri, kendi testleri (`src/test.rs`) olan bir Rust
-  projesidir. Bir sözleşmeyi test etmek için Rust gerekir: o sözleşmenin
-  klasöründe `cargo test` komutunu çalıştırın.
+  projesidir. Bu uygulamanın vault sözleşmesini test etmek için Rust 1.98.1 veya daha yenisi gerekir (`contracts/vault/Cargo.toml` içindeki `rust-version`). Sürümünüzü `rustc --version` ile görebilirsiniz; daha eskiyse `rustup update` ile güncelleyin. Sonra bu deponun en üst klasöründen şu komutları çalıştırın: `cd contracts/vault` ve ardından `cargo test`. İlk çalıştırmada paketler indirildiği için daha uzun sürer. Testler Stellar ağına hiç ulaşmaz.
 - Uygulamada varsa, `stellar/` klasöründe uygulamanın Stellar ayarları ve her
   sözleşmenin yayımlanırken aldığı değerler durur.
 - Bu depoda, uygulamanın kendi sözleşmelerinden yayımlanmış birinin kaydı
